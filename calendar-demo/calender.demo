@@ -1,0 +1,74 @@
+import React, { useState } from 'react';
+
+const events = [
+  { date: '2025-10-05', title: 'Meeting', description: 'Team meeting at 10am' },
+  { date: '2025-10-12', title: 'Seminar', description: 'Web seminar' },
+  { date: '2025-10-25', title: 'Holiday', description: 'Public holiday' },
+];
+
+function daysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function Calendar() {
+  const [selectedDate, setSelectedDate] = useState('');
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const days = daysInMonth(year, month);
+
+  const handleClick = (day) => {
+    const dayStr = `${year}-${(month + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+    setSelectedDate(dayStr);
+  };
+
+  const eventList = events.filter(ev => ev.date === selectedDate);
+
+  return (
+    <div>
+      <h2>Calendar for {today.toLocaleString('default', { month: 'long' })} {year}</h2>
+      <div style={{ display: 'flex', flexWrap: 'wrap', maxWidth: 280 }}>
+        {Array.from({ length: days }, (_, i) => i + 1).map(day => {
+          const dayStr = `${year}-${(month + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+          const isSelected = selectedDate === dayStr;
+          const hasEvent = events.some(ev => ev.date === dayStr);
+
+          return (
+            <div
+              key={day}
+              onClick={() => handleClick(day)}
+              style={{
+                width: '40px',
+                height: '40px',
+                margin: '3px',
+                textAlign: 'center',
+                lineHeight: '40px',
+                borderRadius: '50%',
+                background: isSelected ? '#88f' : (hasEvent ? '#8f8' : '#eee'),
+                cursor: 'pointer',
+              }}
+            >
+              {day}
+            </div>
+          );
+        })}
+      </div>
+      {selectedDate && (
+        <div>
+          <h3>Events for {selectedDate}:</h3>
+          {eventList.length > 0 ? (
+            eventList.map(ev => (
+              <div key={ev.title}>
+                <strong>{ev.title}</strong>: {ev.description}
+              </div>
+            ))
+          ) : (
+            <span>No events for this date.</span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default Calendar;
